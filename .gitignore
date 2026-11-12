@@ -12,3 +12,4 @@ signing.properties
 *.jks
 *.keystore
 app/paravoid/keys/
+.paravoid-source/

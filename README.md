@@ -51,8 +51,13 @@ The normal debug APK is produced under `app/build/outputs/apk/normal/debug/`. `a
 
 ## Paravoid packaging
 
-This project expects a sibling `../paravoid-android` checkout at commit
-`b1dd76bc3a432bcb2bff78833d3cda3980a702be`. The generated `normal` flavor
+Paravoid is pinned to the commit in `paravoid.rev`
+(`b1dd76bc3a432bcb2bff78833d3cda3980a702be`). The build extracts that commit from
+the sibling `../paravoid-android` repository into the ignored
+`.paravoid-source/<revision>` (`scripts/prepare-paravoid-source.sh`), so the
+sibling checkout can be on any branch or commit, as long as it contains the
+pinned one. Set `PARAVOID_REPOSITORY` to use another clone, or
+`PARAVOID_SOURCE_DIRECTORY` to use a source tree as it is. The generated `normal` flavor
 and `paravoidAndroid` flavors both retain `com.lelloman.accordomi` for in-place
 distribution changes. The complete shell requires Android 11 (API 30).
 The Paravoid toolchain currently uses AGP 8.13.2, Kotlin 2.2.21 and Hilt 2.57.2.
