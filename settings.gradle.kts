@@ -55,6 +55,10 @@ if (paravoidDirectory.resolve("paravoid-update-api").isDirectory) {
     include(":paravoid-update-api")
     project(":paravoid-update-api").projectDir = paravoidDirectory.resolve("paravoid-update-api")
 }
+if (paravoidDirectory.resolve("paravoid-update-ipc").isDirectory) {
+    include(":paravoid-update-ipc")
+    project(":paravoid-update-ipc").projectDir = paravoidDirectory.resolve("paravoid-update-ipc")
+}
 project(":paravoid-api").projectDir = paravoidDirectory.resolve("paravoid-api")
 project(":paravoid-contract").projectDir = paravoidDirectory.resolve("paravoid-contract")
 project(":paravoid-runtime").projectDir = paravoidDirectory.resolve("paravoid-runtime")

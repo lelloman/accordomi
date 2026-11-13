@@ -131,7 +131,11 @@ paravoid {
         }
         push {
             enabled = updateUrl.isNotBlank()
-            webSocketUrl = updateUrl.replaceFirst("https://", "wss://").trimEnd('/') + "/v1/events"
+            // Without an update URL (local and CI builds) there is no endpoint; the contract
+            // rejects a relative WebSocket URL even with push disabled.
+            if (updateUrl.isNotBlank()) {
+                webSocketUrl = updateUrl.replaceFirst("https://", "wss://").trimEnd('/') + "/v1/events"
+            }
             behavior = "automatic"
         }
         trustPolicyFile.set(layout.file(providers.environmentVariable("PARAVOID_TRUST_POLICY").map(::file)))
