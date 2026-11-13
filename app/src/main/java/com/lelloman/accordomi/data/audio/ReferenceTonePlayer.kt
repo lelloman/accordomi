@@ -21,9 +21,10 @@ import java.util.concurrent.atomic.AtomicBoolean
 class ReferenceTonePlayer @Inject constructor(
     @param:ApplicationContext private val context: Context,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+    private val audioInUse: AudioInUse,
 ) : ReferenceToneOutput {
     /** Cancellation owns cleanup; a focus interruption ends playback without automatic resume. */
-    override suspend fun play(frequencyHz: Double, shouldStop: () -> Boolean) = withContext(ioDispatcher) {
+    override suspend fun play(frequencyHz: Double, shouldStop: () -> Boolean) = audioInUse.during { withContext(ioDispatcher) {
         val oscillator = ReferenceOscillator(frequencyHz)
         val manager = context.getSystemService(AudioManager::class.java)
         val interrupted = AtomicBoolean(false)
@@ -81,5 +82,5 @@ class ReferenceTonePlayer @Inject constructor(
                 manager.abandonAudioFocusRequest(focus)
             }
         }
-    }
+    } }
 }

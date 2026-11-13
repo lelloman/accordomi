@@ -20,6 +20,7 @@ import kotlinx.coroutines.isActive
 class AndroidAudioRecorder @Inject constructor(
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
     private val audioRecordFactory: AudioRecordFactory,
+    private val audioInUse: AudioInUse,
 ) : AudioRecorder {
     @RequiresPermission(Manifest.permission.RECORD_AUDIO)
     override fun frames(): Flow<AudioFrame> = capture(FrameSize, HopSize)
@@ -28,7 +29,7 @@ class AndroidAudioRecorder @Inject constructor(
     fun pianoFrames(): Flow<AudioFrame> = capture(65_536, 16_384)
 
     @RequiresPermission(Manifest.permission.RECORD_AUDIO)
-    private fun capture(frameSize: Int, hopSize: Int): Flow<AudioFrame> = flow {
+    private fun capture(frameSize: Int, hopSize: Int): Flow<AudioFrame> = audioInUse.whileCollecting(flow {
         val sampleRate = SampleRate
         val minBufferSize = audioRecordFactory.minimumBufferSize(
             sampleRate,
@@ -114,7 +115,7 @@ class AndroidAudioRecorder @Inject constructor(
                 }
             }
         }
-    }.flowOn(ioDispatcher).buffer(capacity = 0)
+    }.flowOn(ioDispatcher).buffer(capacity = 0))
 
     private fun AudioRecordSession.cleanup(recordingStarted: Boolean): Throwable? {
         var failure: Throwable? = null

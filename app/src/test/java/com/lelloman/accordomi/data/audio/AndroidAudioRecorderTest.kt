@@ -115,6 +115,7 @@ class AndroidAudioRecorderTest {
     private fun recorder(factory: AudioRecordFactory): AndroidAudioRecorder = AndroidAudioRecorder(
         ioDispatcher = UnconfinedTestDispatcher(),
         audioRecordFactory = factory,
+        audioInUse = AudioInUse(),
     )
 
     private fun Throwable.hasCause(expected: Throwable): Boolean =
