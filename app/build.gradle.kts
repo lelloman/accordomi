@@ -106,6 +106,8 @@ paravoid {
     packaging = "complete"
     bootstrap = "embedded"
     controlsLauncher = false
+    // Restarts and LelloStore shell installs wait while the tuner listens or a tone plays.
+    busyReportStores = listOf("com.lelloman.store")
     crashRecovery {
         enabled = true
         updater = "default"
