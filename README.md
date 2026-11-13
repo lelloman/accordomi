@@ -118,10 +118,10 @@ override those paths and the update URL.
 ./scripts/publish-android-to-lellostore.sh
 
 # Build a minified payload against the current shell baseline without uploading:
-./scripts/publish-android-to-lellostore.sh --minified-payload-version 17 --build-only
+./scripts/publish-android-to-lellostore.sh --minified-payload-version 18 --build-only
 
 # Upload that signed payload as a draft:
-./scripts/publish-android-to-lellostore.sh --minified-payload-version 17
+./scripts/publish-android-to-lellostore.sh --minified-payload-version 18
 ```
 
 The publisher is resolved from `LELLOSTORE_PUBLISHER`, then the sibling
@@ -143,7 +143,7 @@ The baseline check remains mandatory: a Paravoid runtime upgrade requires a new
 shell APK and cannot be delivered in a VPK.
 
 The `--minified-payload-version` mode builds only a VPK, checks its signed version
-and shell contract against `PARAVOID_BASELINE_DIRECTORY` (default `baseline-v9`),
+and shell contract against `PARAVOID_BASELINE_DIRECTORY` (default `baseline-v10`),
 and calls the publisher's `upload-vpk` command. After the Store validates the
 draft, use the authoritative publisher's `publish-vpk` command with the draft's
 VPK ID and current publication revision. It does not upload another shell APK.
@@ -178,6 +178,20 @@ using Paravoid `1aef361`; it does not replace the installed runtime. The main
 checkout retains the Paravoid upgrade for the next shell release.
 
 ## Production Paravoid release
+
+Release 1.9 (Android version code 10, embedded minified payload p17) upgrades the
+shell to Paravoid `ea1f72a` and is prepared but not yet published. While the tuner
+listens or a reference tone plays, the payload reports busy through
+`ParavoidUpdates.setBusy`: the shell holds automatic restarts and restart prompts
+(for at most 24 hours), and LelloStore, listed in `busyReportStores`, holds shell
+APK installs through its update-consent provider. The shell manifest gains a
+`<queries>` entry for that provider, so this needs the new shell APK; the regular
+APK keeps answering LelloStore through `UpdateConsentReceiver`. After publication,
+archive the generated `baseline-candidate` as
+`~/.config/accordomi/paravoid-release/baseline-v10/paravoidAndroidRelease`; the
+payload-only mode of the publishing wrapper defaults to it.
+
+### Version 9 shell
 
 Release 1.8 (Android version code 9, embedded minified payload p14) uses Paravoid
 `b1dd76b`. It fixes the shell update-controls route when crash recovery is
