@@ -180,16 +180,17 @@ checkout retains the Paravoid upgrade for the next shell release.
 ## Production Paravoid release
 
 Release 1.9 (Android version code 10, embedded minified payload p17) upgrades the
-shell to Paravoid `ea1f72a` and is prepared but not yet published. While the tuner
+shell to Paravoid `ea1f72a` and was published to LelloStore on 2026-11-13. While the tuner
 listens or a reference tone plays, the payload reports busy through
 `ParavoidUpdates.setBusy`: the shell holds automatic restarts and restart prompts
 (for at most 24 hours), and LelloStore, listed in `busyReportStores`, holds shell
 APK installs through its update-consent provider. The shell manifest gains a
 `<queries>` entry for that provider, so this needs the new shell APK; the regular
-APK keeps answering LelloStore through `UpdateConsentReceiver`. After publication,
-archive the generated `baseline-candidate` as
-`~/.config/accordomi/paravoid-release/baseline-v10/paravoidAndroidRelease`; the
-payload-only mode of the publishing wrapper defaults to it.
+APK keeps answering LelloStore through `UpdateConsentReceiver`. The published
+shell's `baseline-candidate` is archived as
+`~/.config/accordomi/paravoid-release/baseline-v10/paravoidAndroidRelease`, next to
+`shell-v10.apk`, `payload-p17.vpk` and `mapping-p17.txt`; the payload-only mode of
+the publishing wrapper defaults to it.
 
 ### Version 9 shell
 
