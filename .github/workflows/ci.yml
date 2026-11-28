@@ -20,7 +20,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: lelloman/paravoid-android
-          ref: ea1f72a90e1f6a733b97edd0c700a5ec2dcde643
+          ref: 90e0a77ffd1b1bce4b59d04a576defc96ff983f8
           path: paravoid-android
 
       - name: Set up JDK

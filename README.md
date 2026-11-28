@@ -52,7 +52,7 @@ The normal debug APK is produced under `app/build/outputs/apk/normal/debug/`. `a
 ## Paravoid packaging
 
 Paravoid is pinned to the commit in `paravoid.rev`
-(`ea1f72a90e1f6a733b97edd0c700a5ec2dcde643`). The build extracts that commit from
+(`90e0a77ffd1b1bce4b59d04a576defc96ff983f8`). The build extracts that commit from
 the sibling `../paravoid-android` repository into the ignored
 `.paravoid-source/<revision>` (`scripts/prepare-paravoid-source.sh`), so the
 sibling checkout can be on any branch or commit, as long as it contains the
