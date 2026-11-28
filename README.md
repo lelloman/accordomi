@@ -118,10 +118,10 @@ override those paths and the update URL.
 ./scripts/publish-android-to-lellostore.sh
 
 # Build a minified payload against the current shell baseline without uploading:
-./scripts/publish-android-to-lellostore.sh --minified-payload-version 19 --build-only
+./scripts/publish-android-to-lellostore.sh --minified-payload-version 21 --build-only
 
 # Upload that signed payload as a draft:
-./scripts/publish-android-to-lellostore.sh --minified-payload-version 19
+./scripts/publish-android-to-lellostore.sh --minified-payload-version 21
 ```
 
 The publisher is resolved from `LELLOSTORE_PUBLISHER`, then the sibling
@@ -143,7 +143,7 @@ The baseline check remains mandatory: a Paravoid runtime upgrade requires a new
 shell APK and cannot be delivered in a VPK.
 
 The `--minified-payload-version` mode builds only a VPK, checks its signed version
-and shell contract against `PARAVOID_BASELINE_DIRECTORY` (default `baseline-v11`),
+and shell contract against `PARAVOID_BASELINE_DIRECTORY` (default `baseline-v12`),
 and calls the publisher's `upload-vpk` command. After the Store validates the
 draft, use the authoritative publisher's `publish-vpk` command with the draft's
 VPK ID and current publication revision. It does not upload another shell APK.
@@ -179,6 +179,20 @@ checkout retains the Paravoid upgrade for the next shell release.
 
 ## Production Paravoid release
 
+Release 1.11 (Android version code 12, embedded minified payload p20) upgrades the
+shell to Paravoid `8e29d35`. The shell updates screen lists the retained previous
+versions and can relaunch one after a confirmation, with a hold that keeps automatic
+updates from reinstalling the version left until a higher one arrives or the user
+resumes updates; the crash recovery screen links to that list. The selection journal
+moves to version 4, which older shells cannot read, so the shell cannot be downgraded
+in place to version 11 or earlier. No optional Paravoid feature is adopted. The
+published shell's `baseline-candidate` is to be archived as
+`~/.config/accordomi/paravoid-release/baseline-v12/paravoidAndroidRelease`, next to
+`shell-v12.apk`, `payload-p20.vpk` and `mapping-p20.txt`; the payload-only mode of
+the publishing wrapper defaults to it.
+
+### Version 11 shell
+
 Release 1.10 (Android version code 11, embedded minified payload p18) upgrades the
 shell to Paravoid `90e0a77` and was published to LelloStore on 2026-11-28. Its push handshake tolerates response headers repeated
 by chained reverse proxies, so instant update hints reach devices off the home LAN
@@ -193,8 +207,7 @@ published shell's `baseline-candidate` (contract
 `5edf09801221f73203afc937bb00f72c39f0db478129ca5b27d7ab770befbd63`) is archived as
 `~/.config/accordomi/paravoid-release/baseline-v11/paravoidAndroidRelease`, next to
 `shell-v11.apk`, `payload-p18.vpk`, `mapping-p18.txt` and the upload and publish
-receipts; the payload-only mode of
-the publishing wrapper defaults to it.
+receipts.
 
 Payload p19 is published for the version 11 shell on 2026-11-28. It adopts
 LelloDesign 0.5.0 with the calm redesign. Its signed VPK and mapping are archived
