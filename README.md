@@ -196,6 +196,11 @@ published shell's `baseline-candidate` (contract
 receipts; the payload-only mode of
 the publishing wrapper defaults to it.
 
+Payload p19 is published for the version 11 shell on 2026-11-28. It adopts
+LelloDesign 0.5.0 with the calm redesign. Its signed VPK and mapping are archived
+as `payload-p19.vpk` and `mapping-p19.txt` in the release directory, with the
+upload and publish receipts.
+
 ### Version 10 shell
 
 Release 1.9 (Android version code 10, embedded minified payload p17) upgrades the
