@@ -180,16 +180,17 @@ checkout retains the Paravoid upgrade for the next shell release.
 ## Production Paravoid release
 
 Release 1.11 (Android version code 12, embedded minified payload p20) upgrades the
-shell to Paravoid `8e29d35`. The shell updates screen lists the retained previous
+shell to Paravoid `8e29d35` and was published to LelloStore on 2026-11-28. The shell updates screen lists the retained previous
 versions and can relaunch one after a confirmation, with a hold that keeps automatic
 updates from reinstalling the version left until a higher one arrives or the user
 resumes updates; the crash recovery screen links to that list. The selection journal
 moves to version 4, which older shells cannot read, so the shell cannot be downgraded
 in place to version 11 or earlier. No optional Paravoid feature is adopted. The
-published shell's `baseline-candidate` is to be archived as
+published shell's `baseline-candidate` (contract
+`c5fd5af06339095de6c42e4f5a130e85ff61cafb14332e9057738c69889728ba`) is archived as
 `~/.config/accordomi/paravoid-release/baseline-v12/paravoidAndroidRelease`, next to
-`shell-v12.apk`, `payload-p20.vpk` and `mapping-p20.txt`; the payload-only mode of
-the publishing wrapper defaults to it.
+`shell-v12.apk`, `payload-p20.vpk`, `mapping-p20.txt` and the upload and publish
+receipts; the payload-only mode of the publishing wrapper defaults to it.
 
 ### Version 11 shell
 
