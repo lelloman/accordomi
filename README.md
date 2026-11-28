@@ -118,10 +118,10 @@ override those paths and the update URL.
 ./scripts/publish-android-to-lellostore.sh
 
 # Build a minified payload against the current shell baseline without uploading:
-./scripts/publish-android-to-lellostore.sh --minified-payload-version 18 --build-only
+./scripts/publish-android-to-lellostore.sh --minified-payload-version 19 --build-only
 
 # Upload that signed payload as a draft:
-./scripts/publish-android-to-lellostore.sh --minified-payload-version 18
+./scripts/publish-android-to-lellostore.sh --minified-payload-version 19
 ```
 
 The publisher is resolved from `LELLOSTORE_PUBLISHER`, then the sibling
@@ -143,7 +143,7 @@ The baseline check remains mandatory: a Paravoid runtime upgrade requires a new
 shell APK and cannot be delivered in a VPK.
 
 The `--minified-payload-version` mode builds only a VPK, checks its signed version
-and shell contract against `PARAVOID_BASELINE_DIRECTORY` (default `baseline-v10`),
+and shell contract against `PARAVOID_BASELINE_DIRECTORY` (default `baseline-v11`),
 and calls the publisher's `upload-vpk` command. After the Store validates the
 draft, use the authoritative publisher's `publish-vpk` command with the draft's
 VPK ID and current publication revision. It does not upload another shell APK.
@@ -179,6 +179,23 @@ checkout retains the Paravoid upgrade for the next shell release.
 
 ## Production Paravoid release
 
+Release 1.10 (Android version code 11, embedded minified payload p18) upgrades the
+shell to Paravoid `90e0a77`. Its push handshake tolerates response headers repeated
+by chained reverse proxies, so instant update hints reach devices off the home LAN
+(through the VPS and home Caddy proxies); push failures are logged and the reconnect
+backoff resets after a stable connection. The runtime also brings Italian shell UI
+and the full-screen restart page; no optional Paravoid feature is adopted. The payload
+rules now keep the coroutines `ServiceLoader` providers (`AndroidDispatcherFactory`,
+`AndroidExceptionPreHandler`), which payload R8 cannot see in `META-INF/services`: without
+them the archived version 10 shell crashed at startup on an API 30 emulator with
+"Module with the Main dispatcher is missing" and opened crash recovery. The
+published shell's `baseline-candidate` is to be archived as
+`~/.config/accordomi/paravoid-release/baseline-v11/paravoidAndroidRelease`, next to
+`shell-v11.apk`, `payload-p18.vpk` and `mapping-p18.txt`; the payload-only mode of
+the publishing wrapper defaults to it.
+
+### Version 10 shell
+
 Release 1.9 (Android version code 10, embedded minified payload p17) upgrades the
 shell to Paravoid `ea1f72a` and was published to LelloStore on 2026-11-13. While the tuner
 listens or a reference tone plays, the payload reports busy through
@@ -189,8 +206,7 @@ APK installs through its update-consent provider. The shell manifest gains a
 APK keeps answering LelloStore through `UpdateConsentReceiver`. The published
 shell's `baseline-candidate` is archived as
 `~/.config/accordomi/paravoid-release/baseline-v10/paravoidAndroidRelease`, next to
-`shell-v10.apk`, `payload-p17.vpk` and `mapping-p17.txt`; the payload-only mode of
-the publishing wrapper defaults to it.
+`shell-v10.apk`, `payload-p17.vpk` and `mapping-p17.txt`.
 
 ### Version 9 shell
 
