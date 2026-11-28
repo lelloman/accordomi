@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,13 +24,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.lelloman.accordomi.R
 import com.lelloman.accordomi.domain.tone.PitchReading
 import com.lelloman.accordomi.domain.tone.ToneVisualizationStyle
+import com.lelloman.accordomi.ui.components.StatusPill
+import com.lelloman.accordomi.ui.components.StatusTone
+import com.lelloman.accordomi.ui.theme.AccordomiTextStyles
 import com.lelloman.accordomi.ui.theme.accordomiColors
 import kotlin.math.PI
 import kotlin.math.abs
@@ -61,7 +61,7 @@ private fun DetailedToneVisualization(
         NoteHeading(reading)
         Text(
             text = stringResource(R.string.frequency_hz, reading.frequencyHz),
-            style = MaterialTheme.typography.headlineSmall,
+            style = AccordomiTextStyles.reading,
         )
         TuningStatus(reading)
         TuningRail(
@@ -70,7 +70,7 @@ private fun DetailedToneVisualization(
         )
         Text(
             text = stringResource(R.string.target_frequency_hz, reading.targetFrequencyHz),
-            style = MaterialTheme.typography.bodyLarge,
+            style = AccordomiTextStyles.data,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -294,19 +294,13 @@ private fun TunerPanel(
     modifier: Modifier,
     content: @Composable () -> Unit,
 ) {
-    Surface(
-        modifier = modifier,
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        tonalElevation = 2.dp,
+    // The reading sits directly on the workspace: no card, no tonal surface.
+    Column(
+        modifier = modifier.padding(vertical = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 28.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            content()
-        }
+        content()
     }
 }
 
@@ -314,26 +308,27 @@ private fun TunerPanel(
 private fun NoteHeading(reading: PitchReading) {
     Text(
         text = reading.noteName,
-        style = MaterialTheme.typography.displayLarge.copy(fontSize = 88.sp),
-        fontWeight = FontWeight.Black,
+        style = AccordomiTextStyles.note,
         textAlign = TextAlign.Center,
     )
 }
 
 @Composable
 private fun TuningStatus(reading: PitchReading) {
-    val marker = tuningMarker(reading.centsOff)
-    Text(
-        text = stringResource(reading.centsOff.statusLabel()),
-        color = marker,
-        style = MaterialTheme.typography.titleLarge,
-        fontWeight = FontWeight.SemiBold,
-    )
-    Text(
-        text = stringResource(R.string.cents_off, reading.centsOff),
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.titleMedium,
-    )
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        StatusPill(
+            text = stringResource(reading.centsOff.statusLabel()),
+            tone = if (abs(reading.centsOff) <= InTuneCents) StatusTone.Success else StatusTone.Warning,
+        )
+        Text(
+            text = stringResource(R.string.cents_off, reading.centsOff),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = AccordomiTextStyles.value,
+        )
+    }
 }
 
 @Composable
@@ -343,7 +338,7 @@ private fun TuningRail(
 ) {
     val marker = tuningMarker(centsOff)
     val track = MaterialTheme.colorScheme.outlineVariant
-    val panel = MaterialTheme.colorScheme.surfaceContainer
+    val panel = MaterialTheme.colorScheme.surface
     val normalized = animatedNormalizedCents(centsOff)
     Column(modifier = modifier.fillMaxWidth()) {
         Canvas(
@@ -381,14 +376,17 @@ private fun TuningRail(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
+            val scaleColor = MaterialTheme.colorScheme.onSurfaceVariant
             Text(
                 stringResource(R.string.tuning_flat_short),
-                style = MaterialTheme.typography.labelSmall,
+                style = AccordomiTextStyles.scale,
+                color = scaleColor,
             )
-            Text("0", style = MaterialTheme.typography.labelSmall)
+            Text("0", style = AccordomiTextStyles.scale, color = scaleColor)
             Text(
                 stringResource(R.string.tuning_sharp_short),
-                style = MaterialTheme.typography.labelSmall,
+                style = AccordomiTextStyles.scale,
+                color = scaleColor,
             )
         }
     }
@@ -398,11 +396,11 @@ private fun TuningRail(
 private fun ReadingSummary(reading: PitchReading) {
     Text(
         text = stringResource(R.string.frequency_hz, reading.frequencyHz),
-        style = MaterialTheme.typography.titleMedium,
+        style = AccordomiTextStyles.value,
     )
     Text(
         text = stringResource(R.string.target_frequency_hz, reading.targetFrequencyHz),
-        style = MaterialTheme.typography.bodyMedium,
+        style = AccordomiTextStyles.data,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }

@@ -25,7 +25,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -36,7 +35,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lelloman.accordomi.R
 import com.lelloman.accordomi.domain.settings.BuiltInTheme
 import com.lelloman.accordomi.domain.settings.ThemeId
-import com.lelloman.accordomi.domain.settings.ThemePalette
 import com.lelloman.accordomi.domain.settings.resolvePalette
 import com.lelloman.accordomi.domain.tone.ToneDetectionMethod
 import com.lelloman.accordomi.domain.tone.ToneVisualizationStyle
@@ -103,8 +101,8 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState())
                 .imePadding()
                 .testTag(UiTestTags.SettingsContent)
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp),
+                .padding(horizontal = LelloDimensions.workspaceGutterMobile, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(28.dp),
         ) {
             LelloSettingsSection(stringResource(R.string.settings_tuning)) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -135,7 +133,10 @@ fun SettingsScreen(
                     text = stringResource(R.string.tone_visualization_title),
                     style = MaterialTheme.typography.titleMedium,
                 )
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     uiState.availableToneVisualizationStyles.forEach { style ->
                         LelloFilterChip(
                             selected = style == uiState.selectedToneVisualizationStyle,
@@ -164,7 +165,7 @@ fun SettingsScreen(
                             selected = theme.id == uiState.selectedThemeId,
                             onClick = { onThemeChanged(theme.id) },
                             leadingIcon = {
-                                ThemeSwatch(theme.resolvePalette(systemDark))
+                                ThemeSwatch(theme.resolvePalette(systemDark).isDark)
                             },
                             label = { Text(stringResource(theme.labelRes())) },
                         )
@@ -225,7 +226,7 @@ fun SettingsScreen(
                     text = stringResource(R.string.microphone_permission_title),
                     style = MaterialTheme.typography.titleMedium,
                 )
-                LelloButton(
+                LelloOutlinedButton(
                     onClick = onOpenAppPermissionSettings,
                     modifier = Modifier.testTag(UiTestTags.OpenAppPermissions),
                 ) {
@@ -235,7 +236,7 @@ fun SettingsScreen(
             }
             if (onOpenUpdates != null) {
                 LelloSettingsSection(stringResource(R.string.settings_updates)) {
-                    LelloOutlinedButton(onOpenUpdates, Modifier.fillMaxWidth()) {
+                    LelloOutlinedButton(onOpenUpdates) {
                         Text(stringResource(R.string.open_update_controls))
                     }
                 }
@@ -245,8 +246,10 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun ThemeSwatch(palette: ThemePalette) {
-    LelloPaletteSwatch(listOf(Color(palette.background), Color(palette.accent), Color(palette.inTune)))
+private fun ThemeSwatch(dark: Boolean) {
+    // Preview the LelloDesign palette the choice actually applies.
+    val palette = LelloPalettes.forProduct("green", dark)
+    LelloPaletteSwatch(listOf(palette["background"], palette["primary"], palette["success"]))
 }
 
 private fun ToneDetectionMethod.labelRes(): Int = when (this) {

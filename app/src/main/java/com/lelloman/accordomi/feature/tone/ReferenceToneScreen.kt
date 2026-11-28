@@ -3,15 +3,16 @@ package com.lelloman.accordomi.feature.tone
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -31,6 +32,10 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.lelloman.accordomi.R
+import com.lelloman.accordomi.ui.theme.AccordomiTextStyles
+import com.lelloman.lellodesign.LelloButton
+import com.lelloman.lellodesign.LelloOutlinedButton
+import com.lelloman.lellodesign.LelloTextStyles
 
 @Composable
 fun ReferenceToneAppBar(
@@ -64,10 +69,10 @@ fun ReferenceToneAppBar(
                     else "$displayedFrequency Hz")
             }
             DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                Column(Modifier.width(320.dp).padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(stringResource(R.string.reference_tone_title), style = MaterialTheme.typography.titleMedium)
-                    Text(state.noteName, style = MaterialTheme.typography.headlineSmall)
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(Modifier.width(320.dp).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(stringResource(R.string.reference_tone_title), style = LelloTextStyles.caption)
+                    Text(state.noteName, style = AccordomiTextStyles.reading)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         ToneStepButton("−12", stringResource(R.string.reference_tone_octave_down), state.midiNote >= 33) {
                             onSelectNote(state.midiNote - 12)
                         }
@@ -89,13 +94,14 @@ fun ReferenceToneAppBar(
                         isError = frequencyText.isNotBlank() && !validFrequency,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(onDone = { applyFrequency() }),
-                        modifier = Modifier.testTag("reference_tone_frequency_input"),
+                        shape = MaterialTheme.shapes.small,
+                        modifier = Modifier.fillMaxWidth().testTag("reference_tone_frequency_input"),
                     )
                     if (frequencyText.isNotBlank() && !validFrequency) {
                         Text(stringResource(R.string.reference_tone_frequency_error),
                             color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                     }
-                    Button(onClick = { applyFrequency() }, enabled = validFrequency,
+                    LelloButton(onClick = { applyFrequency() }, enabled = validFrequency,
                         modifier = Modifier.align(Alignment.End).testTag("reference_tone_set_frequency")) {
                         Text(stringResource(R.string.reference_tone_set_frequency))
                     }
@@ -117,8 +123,13 @@ fun ReferenceToneAppBar(
 }
 
 @Composable
-private fun ToneStepButton(label: String, description: String, enabled: Boolean, onClick: () -> Unit) {
-    OutlinedButton(onClick = onClick, enabled = enabled, modifier = Modifier.semantics { contentDescription = description }) {
-        Text(label)
+private fun RowScope.ToneStepButton(label: String, description: String, enabled: Boolean, onClick: () -> Unit) {
+    LelloOutlinedButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.weight(1f).semantics { contentDescription = description },
+        contentPadding = PaddingValues(horizontal = 4.dp),
+    ) {
+        Text(label, style = AccordomiTextStyles.data)
     }
 }

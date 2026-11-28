@@ -2,6 +2,12 @@ package com.lelloman.accordomi.ui
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -98,6 +104,10 @@ fun AccordomiApp() {
     }
 }
 
+/**
+ * The phone shell of LelloScaffold's bottom mode (product mark, 20 sp title, header hairline toward
+ * the family rule, tinted bottom navigation), kept as bottom navigation at every width.
+ */
 @Composable
 internal fun AccordomiFrame(
     title: String,
@@ -107,20 +117,46 @@ internal fun AccordomiFrame(
     onNavigate: (String) -> Unit,
     content: @Composable (PaddingValues) -> Unit,
 ) {
+    val palette = LocalLelloPalette.current
     Scaffold(
+        containerColor = palette.familyWorkspaceSurface,
         topBar = {
-            Surface {
+            Surface(color = palette.familyWorkspaceSurface) {
                 Column(Modifier.statusBarsPadding()) {
-                    Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(start = 24.dp, end = 12.dp),
-                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = LelloDimensions.headerHeight)
+                            .padding(start = LelloDimensions.workspaceGutterMobile, end = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        AccordomiMark()
+                        Text(
+                            title,
+                            Modifier.weight(1f).semantics { heading() },
+                            style = MaterialTheme.typography.titleLarge,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                         actions()
                     }
-                    HorizontalDivider()
+                    HorizontalDivider(color = lerp(palette["border-subtle"], palette.familyRule, 0.6f))
                 }
             }
         },
         bottomBar = { LelloBottomNavigation(destinations, selectedId, onNavigate) },
         content = content,
     )
+}
+
+/** The Accordomi symbol in on-primary on the primary soft hexagon. */
+@Composable
+internal fun AccordomiMark(modifier: Modifier = Modifier, size: Dp = LelloDimensions.markSize) {
+    LelloProductMark(modifier, size) {
+        Icon(
+            painterResource(R.drawable.ic_brand),
+            contentDescription = null,
+            modifier = Modifier.size(size * 0.72f),
+            tint = MaterialTheme.colorScheme.onPrimary,
+        )
+    }
 }

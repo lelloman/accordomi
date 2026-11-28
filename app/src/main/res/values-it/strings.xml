@@ -69,6 +69,7 @@
     <string name="try_again">Riprova</string>
     <string name="listening">In ascolto</string>
     <string name="ready">Pronto</string>
+    <string name="audio_recording_failed_title">Registrazione interrotta</string>
     <string name="audio_recording_failed">Registrazione audio non riuscita.</string>
     <string name="processing_lag_warning">Impossibile mantenere la frequenza di rilevamento selezionata</string>
 
@@ -82,6 +83,7 @@
     <string name="tuning_sharp_short">Crescente</string>
 
     <string name="about_title">Informazioni</string>
+    <string name="about_version">Versione %1$s</string>
     <string name="about_description">Accorda gli strumenti con il rilevamento dell’intonazione in tempo reale, crea profili di accordatura per pianoforte e riproduci toni di riferimento.</string>
     <string name="nav_piano">Pianoforte</string>
     <string name="piano_intro">Misura il tuo pianoforte, poi accorda ogni corda isolata alla frequenza calcolata.</string>
@@ -192,4 +194,8 @@
     <string name="piano_next_note">Nota successiva</string>
     <string name="piano_details_action">Dettagli</string>
     <string name="piano_reference_short">A4 = %1$.2f Hz</string>
+    <string name="piano_draft_status">Bozza</string>
+    <string name="piano_new_section">Nuovo pianoforte</string>
+    <string name="piano_how_to_tune">Come accordare</string>
+    <string name="piano_export_title">Esporta</string>
 </resources>
