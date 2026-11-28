@@ -59,15 +59,17 @@ fun AccordomiTheme(
             }
         }
     }
-    CompositionLocalProvider(LocalAccordomiColors provides palette.toAccordomiColors()) {
-        val lello = LelloPalettes.forProduct("green", palette.isDark)
+    val lello = LelloPalettes.forProduct("green", palette.isDark)
+    CompositionLocalProvider(LocalAccordomiColors provides palette.toAccordomiColors(lello)) {
         LelloTheme(palette = lello, content = content)
     }
 }
 
-private fun ThemePalette.toAccordomiColors() = AccordomiColors(
-    inTune = Color(inTune),
-    offPitch = Color(offPitch),
+// Tuning markers use the shared status roles so they follow the LelloDesign palette in both
+// appearances; the piano keys remain product artwork.
+private fun ThemePalette.toAccordomiColors(lello: LelloPalette) = AccordomiColors(
+    inTune = lello["success"],
+    offPitch = lello["warning"],
     pianoWhite = Color(pianoWhite),
     pianoBlack = Color(pianoBlack),
 )

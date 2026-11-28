@@ -21,11 +21,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,7 +36,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -49,6 +45,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lelloman.accordomi.R
 import com.lelloman.accordomi.ui.UiTestTags
+import com.lelloman.accordomi.ui.components.StatusPill
+import com.lelloman.accordomi.ui.components.StatusTone
 
 @Composable
 fun ToneDetectionRoute(
@@ -118,7 +116,7 @@ fun ToneDetectionScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 24.dp, vertical = 16.dp),
+                .padding(horizontal = LelloDimensions.workspaceGutterMobile, vertical = 16.dp),
         ) {
             if (!uiState.hasRecordPermission) {
                 PermissionRequired(
@@ -140,33 +138,30 @@ private fun PermissionRequired(
     onRequestPermission: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(
-            text = stringResource(R.string.microphone_permission_explanation),
-            style = MaterialTheme.typography.titleMedium,
-            textAlign = TextAlign.Center,
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        LelloState(
+            title = stringResource(R.string.microphone_permission_title),
+            description = stringResource(R.string.microphone_permission_explanation),
+            icon = {
+                Icon(painterResource(R.drawable.ic_nav_tuner), contentDescription = null, Modifier.size(32.dp))
+            },
+            action = {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LelloButton(
+                        onClick = onRequestPermission,
+                        modifier = Modifier.testTag(UiTestTags.AllowMicrophone),
+                    ) {
+                        Text(stringResource(R.string.allow_permission))
+                    }
+                    LelloTextButton(
+                        onClick = onOpenSettings,
+                        modifier = Modifier.testTag(UiTestTags.OpenAppPermissions),
+                    ) {
+                        Text(stringResource(R.string.open_app_permissions))
+                    }
+                }
+            },
         )
-        Row(
-            modifier = Modifier.padding(top = 24.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            LelloButton(
-                onClick = onRequestPermission,
-                modifier = Modifier.testTag(UiTestTags.AllowMicrophone),
-            ) {
-                Text(stringResource(R.string.allow_permission))
-            }
-            LelloOutlinedButton(
-                onClick = onOpenSettings,
-                modifier = Modifier.testTag(UiTestTags.OpenAppPermissions),
-            ) {
-                Text(stringResource(R.string.open_app_permissions))
-            }
-        }
     }
 }
 
@@ -187,33 +182,29 @@ private fun DetectionContent(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             if (uiState.hasError) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = stringResource(R.string.audio_recording_failed),
-                        color = MaterialTheme.colorScheme.error,
-                        textAlign = TextAlign.Center,
-                    )
-                    LelloButton(
-                        onClick = onRetry,
-                        modifier = Modifier
-                            .padding(top = 16.dp)
-                            .testTag(UiTestTags.RetryDetection),
-                    ) {
-                        Text(stringResource(R.string.try_again))
-                    }
-                }
+                LelloState(
+                    title = stringResource(R.string.audio_recording_failed_title),
+                    description = stringResource(R.string.audio_recording_failed),
+                    illustration = { LelloIllustration(LelloIllustrationKind.Error) },
+                    action = {
+                        LelloButton(
+                            onClick = onRetry,
+                            modifier = Modifier.testTag(UiTestTags.RetryDetection),
+                        ) {
+                            Text(stringResource(R.string.try_again))
+                        }
+                    },
+                )
             } else if (reading == null) {
-                Text(
-                    text = stringResource(
-                        if (uiState.isListening) R.string.listening else R.string.ready,
-                    ),
-                    style = MaterialTheme.typography.headlineMedium,
-                )
-                LinearProgressIndicator(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 24.dp),
-                )
+                if (uiState.isListening) {
+                    LelloLoader(stringResource(R.string.listening))
+                } else {
+                    Text(
+                        text = stringResource(R.string.ready),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             } else {
                 ToneVisualization(
                     reading = reading,
@@ -230,30 +221,11 @@ private fun DetectionContent(
             enter = fadeIn(animationSpec = tween(durationMillis = LagFadeInMillis)),
             exit = fadeOut(animationSpec = tween(durationMillis = LagFadeOutMillis)),
         ) {
-            Surface(
+            StatusPill(
+                text = stringResource(R.string.processing_lag_warning),
+                tone = StatusTone.Warning,
                 modifier = Modifier.testTag(UiTestTags.ProcessingLag),
-                color = MaterialTheme.colorScheme.tertiaryContainer,
-                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                shape = MaterialTheme.shapes.small,
-                tonalElevation = 2.dp,
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_warning_small),
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Text(
-                        text = stringResource(R.string.processing_lag_warning),
-                        textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                }
-            }
+            )
         }
     }
 }

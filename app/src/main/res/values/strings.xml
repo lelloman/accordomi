@@ -75,6 +75,7 @@
     <string name="try_again">Try again</string>
     <string name="listening">Listening</string>
     <string name="ready">Ready</string>
+    <string name="audio_recording_failed_title">Recording stopped</string>
     <string name="audio_recording_failed">Audio recording failed.</string>
     <string name="processing_lag_warning">Selected detection rate cannot be sustained</string>
 
@@ -89,6 +90,7 @@
     <string name="tuning_sharp_short">Sharp</string>
 
     <string name="about_title">About</string>
+    <string name="about_version">Version %1$s</string>
     <string name="about_description">Tune instruments with live pitch detection, create piano tuning profiles, and play reference tones.</string>
     <string name="nav_piano">Piano</string>
     <string name="piano_intro">Learn the sound of your piano, then tune each isolated string to its own calculated target.</string>
@@ -199,4 +201,8 @@
     <string name="piano_next_note">Next note</string>
     <string name="piano_details_action">Details</string>
     <string name="piano_reference_short">A4 = %1$.2f Hz</string>
+    <string name="piano_draft_status">Draft</string>
+    <string name="piano_new_section">New piano</string>
+    <string name="piano_how_to_tune">How to tune</string>
+    <string name="piano_export_title">Export</string>
 </resources>

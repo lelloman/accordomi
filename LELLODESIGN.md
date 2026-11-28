@@ -1,29 +1,42 @@
 # LelloDesign adoption
 
 Accordomi consumes the published Maven artifact
-`com.lelloman:lellodesign-compose:0.2.1` from Fucina. There is no source-module
-substitution or vendored copy of the shared controls.
+`com.lelloman:lellodesign-compose:0.5.0` from Fucina (tag `compose-v0.5.0`). There is
+no source-module substitution or vendored copy of the shared controls.
 
-Library implementation commits: `27769ea` (shared controls), `5fbda8e` (step progress)
-in `lellodesign` (verified release record `b0bd88e`). The release adds the reusable controls needed by this UI pass.
-It passed unit tests, release lint, sample assembly and six emulator tests.
-The library sample subsequently rebuilt using the published registry dependency.
+The 0.5.0 adoption moved the app from 0.2.1 through the open-workspace, 0.4.0 and
+0.5.0 upgrade guides: a neutral workspace with only the bottom bar tinted, Inter
+everywhere with tabular figures for readings (no monospace, no capitals or tracked
+labels), open sections instead of cards, status as soft pills, and quiet secondary
+actions. App type lives in `ui/theme/Type.kt` (`AccordomiTextStyles`: note, reading,
+value, data and scale styles on top of the Lello Material roles); everything else
+uses `MaterialTheme.typography` and `LelloTextStyles.caption`.
 
 ## Ownership
 
 | Shared LelloDesign component | Accordomi usage |
 | --- | --- |
 | `LelloTheme`, palettes, shapes, typography | Green Light/Dark/System appearance |
-| `LelloBottomNavigation`, Material Scaffold, seam | Responsive app frame; four mobile destinations and real product artwork |
+| `LelloBottomNavigation`, `LelloProductMark`, Material Scaffold | App frame matching LelloScaffold's phone bottom mode (28 dp mark, 20 sp title, header hairline toward the family rule), kept as bottom navigation at every width |
 | `LelloButton`, `LelloOutlinedButton`, `LelloTextButton` | Actions throughout piano, chromatic tuner, tone player and settings |
 | `LelloTextField`, `LelloFilterChip` | Profile names, reference pitch and preference choices |
 | `LelloSettingsSection`, `LelloPaletteSwatch` | Grouped settings and palette previews |
 | `LelloStepProgress` | Accessible segmented calibration progress |
-| `LelloCard`, `LelloAlert`, `LelloState` | Instructions, permissions, failures, completion and profile presentation |
+| `LelloSection`, `LelloAlert`, `LelloState`, `LelloIllustration`, `LelloLoader` | Open profile/details sections, permission notices, recording failure, listening and calibration completion |
+| `LelloTextStyles.caption`, `LelloDimensions` | Metadata captions, 16 dp mobile gutters, 64 dp header |
 
 Basic Compose text/layout and Material progress indicators/dividers use the
 library's theme, as supported by its API. The pitch meter, piano note selection,
 calibration workflow and stretch visualization remain product-specific.
+
+Compose has no packaged status badge yet, so `ui/components/StatusPill.kt`
+implements the interim soft pill from LelloDesign's platform-parity page (container
+fill, 6 dp dot in the tone's border role, no outline). It carries the tuner's
+in-tune/flat/sharp status, the processing-lag warning, calibration strike progress
+and draft profiles. Tuning markers use the shared `success` and `warning` roles;
+only the piano key colors remain product artwork. The header keeps the reference-tone
+control, a deliberate exception to "connection status only" because it is a
+global, product-level control for both tuning tabs.
 
 There is no account or service connection in Accordomi, so the optional shared
 account/connection controls are intentionally omitted. Android appearance is selected
