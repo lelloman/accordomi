@@ -180,7 +180,7 @@ checkout retains the Paravoid upgrade for the next shell release.
 ## Production Paravoid release
 
 Release 1.10 (Android version code 11, embedded minified payload p18) upgrades the
-shell to Paravoid `90e0a77`. Its push handshake tolerates response headers repeated
+shell to Paravoid `90e0a77` and was published to LelloStore on 2026-11-28. Its push handshake tolerates response headers repeated
 by chained reverse proxies, so instant update hints reach devices off the home LAN
 (through the VPS and home Caddy proxies); push failures are logged and the reconnect
 backoff resets after a stable connection. The runtime also brings Italian shell UI
@@ -189,9 +189,11 @@ rules now keep the coroutines `ServiceLoader` providers (`AndroidDispatcherFacto
 `AndroidExceptionPreHandler`), which payload R8 cannot see in `META-INF/services`: without
 them the archived version 10 shell crashed at startup on an API 30 emulator with
 "Module with the Main dispatcher is missing" and opened crash recovery. The
-published shell's `baseline-candidate` is to be archived as
+published shell's `baseline-candidate` (contract
+`5edf09801221f73203afc937bb00f72c39f0db478129ca5b27d7ab770befbd63`) is archived as
 `~/.config/accordomi/paravoid-release/baseline-v11/paravoidAndroidRelease`, next to
-`shell-v11.apk`, `payload-p18.vpk` and `mapping-p18.txt`; the payload-only mode of
+`shell-v11.apk`, `payload-p18.vpk`, `mapping-p18.txt` and the upload and publish
+receipts; the payload-only mode of
 the publishing wrapper defaults to it.
 
 ### Version 10 shell
