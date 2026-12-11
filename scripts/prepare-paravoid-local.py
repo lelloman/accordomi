@@ -17,13 +17,24 @@ trust = {
 }
 for role, key_id in (("release", "accordomi-v1"), ("head", "head"), ("grant", "grant")):
     path = keys / f"{role}.der"
-    if not path.exists():
-        subprocess.run([
-            "openssl", "genpkey", "-algorithm", "RSA",
-            "-pkeyopt", "rsa_keygen_bits:3072", "-outform", "DER",
-            "-out", str(path),
-        ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        path.chmod(0o600)
+    if path.exists():
+        key = path.read_bytes()
+        key_format = "DER"
+    else:
+        key = subprocess.run(
+            ["openssl", "genpkey", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:3072"],
+            check=True, capture_output=True,
+        ).stdout
+        key_format = "PEM"
+    # Paravoid needs unencrypted PKCS#8 DER; OpenSSL 3 writes DER private keys as PKCS#1,
+    # so new keys and keys made by older versions of this script are stored as PKCS#8.
+    pkcs8 = subprocess.run(
+        ["openssl", "pkcs8", "-topk8", "-nocrypt", "-inform", key_format, "-outform", "DER"],
+        input=key, check=True, capture_output=True,
+    ).stdout
+    if pkcs8 != key:
+        path.write_bytes(pkcs8)
+    path.chmod(0o600)
     public = subprocess.check_output(
         ["openssl", "pkey", "-inform", "DER", "-in", str(path), "-pubout", "-outform", "DER"],
         stderr=subprocess.DEVNULL,
