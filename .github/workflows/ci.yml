@@ -16,13 +16,6 @@ jobs:
         with:
           path: accordomi
 
-      - name: Check out Paravoid Android
-        uses: actions/checkout@v7
-        with:
-          repository: lelloman/paravoid-android
-          ref: 8e29d356e02b7115ebbf429334bb2e2b7bbe81f0
-          path: paravoid-android
-
       - name: Set up JDK
         uses: actions/setup-java@v6
         with:

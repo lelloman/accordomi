@@ -1,12 +1,12 @@
 import java.util.Properties
 
 plugins {
-    id("com.lelloman.paravoid")
+    alias(libs.plugins.paravoid)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.kotlin.kapt)
-    id("com.lelloman.paravoid.hilt")
+    alias(libs.plugins.paravoid.hilt)
 }
 
 val signingProperties = Properties().apply {
@@ -145,8 +145,8 @@ paravoid {
 }
 
 dependencies {
-    implementation(project(":paravoid-api"))
-    add("paravoidAndroidImplementation", project(":paravoid-runtime"))
+    implementation(libs.paravoid.api)
+    add("paravoidAndroidImplementation", libs.paravoid.runtime)
     implementation("com.lelloman:lellodesign-compose:0.5.0")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
