@@ -1,6 +1,5 @@
 package com.lelloman.accordomi.feature.tone
 
-import com.lelloman.lellodesign.*
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -45,8 +44,14 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lelloman.accordomi.R
 import com.lelloman.accordomi.ui.UiTestTags
+import com.lelloman.accordomi.ui.components.AccordomiButton
+import com.lelloman.accordomi.ui.components.AccordomiTextButton
+import com.lelloman.accordomi.ui.components.ErrorIllustration
+import com.lelloman.accordomi.ui.components.HexagonLoader
+import com.lelloman.accordomi.ui.components.StateMessage
 import com.lelloman.accordomi.ui.components.StatusPill
-import com.lelloman.accordomi.ui.components.StatusTone
+import com.lelloman.accordomi.ui.theme.AccordomiDimensions
+import com.lelloman.accordomi.ui.theme.StatusTone
 
 @Composable
 fun ToneDetectionRoute(
@@ -116,7 +121,7 @@ fun ToneDetectionScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = LelloDimensions.workspaceGutterMobile, vertical = 16.dp),
+                .padding(horizontal = AccordomiDimensions.gutter, vertical = 16.dp),
         ) {
             if (!uiState.hasRecordPermission) {
                 PermissionRequired(
@@ -139,7 +144,7 @@ private fun PermissionRequired(
     onOpenSettings: () -> Unit,
 ) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        LelloState(
+        StateMessage(
             title = stringResource(R.string.microphone_permission_title),
             description = stringResource(R.string.microphone_permission_explanation),
             icon = {
@@ -147,13 +152,13 @@ private fun PermissionRequired(
             },
             action = {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    LelloButton(
+                    AccordomiButton(
                         onClick = onRequestPermission,
                         modifier = Modifier.testTag(UiTestTags.AllowMicrophone),
                     ) {
                         Text(stringResource(R.string.allow_permission))
                     }
-                    LelloTextButton(
+                    AccordomiTextButton(
                         onClick = onOpenSettings,
                         modifier = Modifier.testTag(UiTestTags.OpenAppPermissions),
                     ) {
@@ -182,12 +187,12 @@ private fun DetectionContent(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             if (uiState.hasError) {
-                LelloState(
+                StateMessage(
                     title = stringResource(R.string.audio_recording_failed_title),
                     description = stringResource(R.string.audio_recording_failed),
-                    illustration = { LelloIllustration(LelloIllustrationKind.Error) },
+                    illustration = { ErrorIllustration() },
                     action = {
-                        LelloButton(
+                        AccordomiButton(
                             onClick = onRetry,
                             modifier = Modifier.testTag(UiTestTags.RetryDetection),
                         ) {
@@ -197,7 +202,7 @@ private fun DetectionContent(
                 )
             } else if (reading == null) {
                 if (uiState.isListening) {
-                    LelloLoader(stringResource(R.string.listening))
+                    HexagonLoader(stringResource(R.string.listening))
                 } else {
                     Text(
                         text = stringResource(R.string.ready),

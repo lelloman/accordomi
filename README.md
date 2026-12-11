@@ -56,7 +56,7 @@ Paravoid comes from the private Fucina Maven registry
 `paravoid` version in `gradle/libs.versions.toml` (`8e29d356e02b`, the first 12
 characters of the paravoid-android commit) pins the Gradle plugins and the
 `com.lelloman.paravoid` libraries together. Changing it changes the shell runtime,
-so it needs a new shell APK and baseline. Like `lellodesign-compose`, it needs
+so it needs a new shell APK and baseline. It needs
 LAN or VPN access to Fucina and a read token from `FUCINA_MAVEN_TOKEN`, the file
 named by `FUCINA_MAVEN_TOKEN_FILE`, or
 `~/.config/fucina/lellodesign-maven-consume.token`. To try unpublished Paravoid
@@ -163,15 +163,15 @@ The app uses a small layered architecture:
 - `data/tone`: detection orchestration, lag tracking, and stabilization
 - `domain`: settings and tuning calculations
 - `feature`: Compose screens and ViewModels
-- `ui`: navigation, theme, and stable UI test tags
+- `ui`: app frame, navigation, theme, shared components, and stable UI test tags
 
 Settings are stored with Preferences DataStore. Hilt provides application dependencies, and Kotlin Flows connect capture, settings, and UI state.
 
 ## Attribution
 
-Third-party artwork attribution is recorded in [NOTICE](NOTICE). The launcher-icon working source is retained in `icon-lab.html`.
+Third-party artwork and font attribution is recorded in [NOTICE](NOTICE). The launcher-icon working source is retained in `icon-lab.html`.
 
-The interface uses the published LelloDesign Compose library; see [UI adoption and build access](LELLODESIGN.md).
+The interface is the app's own; see [Interface](UI.md).
 
 ## Payload p12
 

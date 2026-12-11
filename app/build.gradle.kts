@@ -147,7 +147,6 @@ paravoid {
 dependencies {
     implementation(libs.paravoid.api)
     add("paravoidAndroidImplementation", libs.paravoid.runtime)
-    implementation("com.lelloman:lellodesign-compose:0.5.0")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)

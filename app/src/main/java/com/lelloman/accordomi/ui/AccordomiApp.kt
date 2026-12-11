@@ -26,7 +26,11 @@ import com.lelloman.accordomi.feature.piano.PianoViewModel
 import com.lelloman.accordomi.feature.settings.SettingsRoute
 import com.lelloman.accordomi.feature.tone.*
 import com.lelloman.accordomi.ui.navigation.AccordomiDestinations
-import com.lelloman.lellodesign.*
+import com.lelloman.accordomi.ui.components.AccordomiBottomNavigation
+import com.lelloman.accordomi.ui.components.NavDestination
+import com.lelloman.accordomi.ui.components.ProductMark
+import com.lelloman.accordomi.ui.theme.AccordomiDimensions
+import com.lelloman.accordomi.ui.theme.LocalAccordomiPalette
 
 @Composable
 fun AccordomiApp() {
@@ -56,7 +60,7 @@ fun AccordomiApp() {
         }
     }
     val destinations = AccordomiDestinations.topLevel.map { destination ->
-        LelloDestination(destination.route, stringResource(destination.labelRes)) {
+        NavDestination(destination.route, stringResource(destination.labelRes)) {
             Icon(painterResource(when (destination) {
                 AccordomiDestinations.Piano -> R.drawable.ic_nav_piano
                 AccordomiDestinations.Settings -> R.drawable.ic_nav_settings
@@ -105,27 +109,28 @@ fun AccordomiApp() {
 }
 
 /**
- * The phone shell of LelloScaffold's bottom mode (product mark, 20 sp title, header hairline toward
- * the family rule, tinted bottom navigation), kept as bottom navigation at every width.
+ * The app shell at every width: a header on the workspace surface (product mark, 20 sp title,
+ * actions, and a hairline blending `borderSubtle` 60% toward the section rule color) over the
+ * content, with tinted bottom navigation.
  */
 @Composable
 internal fun AccordomiFrame(
     title: String,
     actions: @Composable RowScope.() -> Unit = {},
-    destinations: List<LelloDestination>,
+    destinations: List<NavDestination>,
     selectedId: String,
     onNavigate: (String) -> Unit,
     content: @Composable (PaddingValues) -> Unit,
 ) {
-    val palette = LocalLelloPalette.current
+    val palette = LocalAccordomiPalette.current
     Scaffold(
-        containerColor = palette.familyWorkspaceSurface,
+        containerColor = palette.surface,
         topBar = {
-            Surface(color = palette.familyWorkspaceSurface) {
+            Surface(color = palette.surface) {
                 Column(Modifier.statusBarsPadding()) {
                     Row(
-                        Modifier.fillMaxWidth().heightIn(min = LelloDimensions.headerHeight)
-                            .padding(start = LelloDimensions.workspaceGutterMobile, end = 8.dp),
+                        Modifier.fillMaxWidth().heightIn(min = AccordomiDimensions.headerHeight)
+                            .padding(start = AccordomiDimensions.gutter, end = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
@@ -139,19 +144,19 @@ internal fun AccordomiFrame(
                         )
                         actions()
                     }
-                    HorizontalDivider(color = lerp(palette["border-subtle"], palette.familyRule, 0.6f))
+                    HorizontalDivider(color = lerp(palette.borderSubtle, palette.rule, 0.6f))
                 }
             }
         },
-        bottomBar = { LelloBottomNavigation(destinations, selectedId, onNavigate) },
+        bottomBar = { AccordomiBottomNavigation(destinations, selectedId, onNavigate) },
         content = content,
     )
 }
 
 /** The Accordomi symbol in on-primary on the primary soft hexagon. */
 @Composable
-internal fun AccordomiMark(modifier: Modifier = Modifier, size: Dp = LelloDimensions.markSize) {
-    LelloProductMark(modifier, size) {
+internal fun AccordomiMark(modifier: Modifier = Modifier, size: Dp = AccordomiDimensions.markSize) {
+    ProductMark(modifier, size) {
         Icon(
             painterResource(R.drawable.ic_brand),
             contentDescription = null,

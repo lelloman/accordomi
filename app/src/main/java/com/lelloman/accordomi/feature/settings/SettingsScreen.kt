@@ -3,7 +3,6 @@ package com.lelloman.accordomi.feature.settings
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
-import com.lelloman.lellodesign.*
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -41,6 +40,13 @@ import com.lelloman.accordomi.domain.tone.ToneVisualizationStyle
 import com.lelloman.accordomi.domain.tone.DetectionRate
 import com.lelloman.accordomi.feature.tone.openAppPermissionSettings
 import com.lelloman.accordomi.ui.UiTestTags
+import com.lelloman.accordomi.ui.components.AccordomiFilterChip
+import com.lelloman.accordomi.ui.components.AccordomiOutlinedButton
+import com.lelloman.accordomi.ui.components.AccordomiTextField
+import com.lelloman.accordomi.ui.components.PaletteSwatch
+import com.lelloman.accordomi.ui.components.Section
+import com.lelloman.accordomi.ui.theme.AccordomiDimensions
+import com.lelloman.accordomi.ui.theme.AccordomiPalette
 
 @Composable
 fun SettingsRoute(
@@ -101,16 +107,16 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState())
                 .imePadding()
                 .testTag(UiTestTags.SettingsContent)
-                .padding(horizontal = LelloDimensions.workspaceGutterMobile, vertical = 16.dp),
+                .padding(horizontal = AccordomiDimensions.gutter, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(28.dp),
         ) {
-            LelloSettingsSection(stringResource(R.string.settings_tuning)) {
+            Section(stringResource(R.string.settings_tuning)) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = stringResource(R.string.reference_pitch_title),
                     style = MaterialTheme.typography.titleMedium,
                 )
-                LelloTextField(
+                AccordomiTextField(
                     value = uiState.referencePitchHzText,
                     onValueChange = onReferencePitchChanged,
                     modifier = Modifier
@@ -138,7 +144,7 @@ fun SettingsScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     uiState.availableToneVisualizationStyles.forEach { style ->
-                        LelloFilterChip(
+                        AccordomiFilterChip(
                             selected = style == uiState.selectedToneVisualizationStyle,
                             onClick = { onToneVisualizationStyleChanged(style) },
                             label = { Text(stringResource(style.labelRes())) },
@@ -150,7 +156,7 @@ fun SettingsScreen(
                 }
             }
             }
-            LelloSettingsSection(stringResource(R.string.settings_appearance)) {
+            Section(stringResource(R.string.settings_appearance)) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = stringResource(R.string.theme_title),
@@ -161,7 +167,7 @@ fun SettingsScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     uiState.availableBuiltInThemes.forEach { theme ->
-                        LelloFilterChip(
+                        AccordomiFilterChip(
                             selected = theme.id == uiState.selectedThemeId,
                             onClick = { onThemeChanged(theme.id) },
                             leadingIcon = {
@@ -173,7 +179,7 @@ fun SettingsScreen(
                 }
             }
             }
-            LelloSettingsSection(stringResource(R.string.settings_advanced)) {
+            Section(stringResource(R.string.settings_advanced)) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = stringResource(R.string.tone_detection_method_title),
@@ -184,7 +190,7 @@ fun SettingsScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     uiState.availableToneDetectionMethods.forEach { method ->
-                        LelloFilterChip(
+                        AccordomiFilterChip(
                             selected = method == uiState.selectedToneDetectionMethod,
                             onClick = { onToneDetectionMethodChanged(method) },
                             label = { Text(stringResource(method.labelRes())) },
@@ -210,7 +216,7 @@ fun SettingsScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     uiState.availableDetectionRates.forEach { rate ->
-                        LelloFilterChip(
+                        AccordomiFilterChip(
                             selected = rate == uiState.selectedDetectionRate,
                             onClick = { onDetectionRateChanged(rate) },
                             label = { Text(stringResource(rate.labelRes())) },
@@ -226,7 +232,7 @@ fun SettingsScreen(
                     text = stringResource(R.string.microphone_permission_title),
                     style = MaterialTheme.typography.titleMedium,
                 )
-                LelloOutlinedButton(
+                AccordomiOutlinedButton(
                     onClick = onOpenAppPermissionSettings,
                     modifier = Modifier.testTag(UiTestTags.OpenAppPermissions),
                 ) {
@@ -235,8 +241,8 @@ fun SettingsScreen(
             }
             }
             if (onOpenUpdates != null) {
-                LelloSettingsSection(stringResource(R.string.settings_updates)) {
-                    LelloOutlinedButton(onOpenUpdates) {
+                Section(stringResource(R.string.settings_updates)) {
+                    AccordomiOutlinedButton(onOpenUpdates) {
                         Text(stringResource(R.string.open_update_controls))
                     }
                 }
@@ -247,9 +253,9 @@ fun SettingsScreen(
 
 @Composable
 private fun ThemeSwatch(dark: Boolean) {
-    // Preview the LelloDesign palette the choice actually applies.
-    val palette = LelloPalettes.forProduct("green", dark)
-    LelloPaletteSwatch(listOf(palette["background"], palette["primary"], palette["success"]))
+    // Preview the interface palette the choice actually applies.
+    val palette = AccordomiPalette.forAppearance(dark)
+    PaletteSwatch(listOf(palette.background, palette.primary, palette.success))
 }
 
 private fun ToneDetectionMethod.labelRes(): Int = when (this) {

@@ -30,7 +30,7 @@ import com.lelloman.accordomi.R
 import com.lelloman.accordomi.domain.tone.PitchReading
 import com.lelloman.accordomi.domain.tone.ToneVisualizationStyle
 import com.lelloman.accordomi.ui.components.StatusPill
-import com.lelloman.accordomi.ui.components.StatusTone
+import com.lelloman.accordomi.ui.theme.StatusTone
 import com.lelloman.accordomi.ui.theme.AccordomiTextStyles
 import com.lelloman.accordomi.ui.theme.accordomiColors
 import kotlin.math.PI

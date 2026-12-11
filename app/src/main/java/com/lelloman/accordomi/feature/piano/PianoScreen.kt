@@ -18,10 +18,19 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.Color
 import com.lelloman.accordomi.ui.components.StatusPill
-import com.lelloman.accordomi.ui.components.StatusTone
+import com.lelloman.accordomi.ui.theme.StatusTone
 import com.lelloman.accordomi.ui.theme.AccordomiTextStyles
 import com.lelloman.accordomi.ui.theme.accordomiColors
-import com.lelloman.lellodesign.*
+import com.lelloman.accordomi.ui.components.AccordomiButton
+import com.lelloman.accordomi.ui.components.AccordomiOutlinedButton
+import com.lelloman.accordomi.ui.components.AccordomiTextButton
+import com.lelloman.accordomi.ui.components.AccordomiTextField
+import com.lelloman.accordomi.ui.components.Notice
+import com.lelloman.accordomi.ui.components.Section
+import com.lelloman.accordomi.ui.components.StateMessage
+import com.lelloman.accordomi.ui.components.StepProgress
+import com.lelloman.accordomi.ui.theme.AccordomiDimensions
+import com.lelloman.accordomi.ui.theme.LocalAccordomiPalette
 import kotlin.math.abs
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -103,11 +112,11 @@ fun PianoScreen(state: PianoUiState, actions: PianoActions) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize().testTag("piano_screen")) {
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
-                .padding(horizontal = LelloDimensions.workspaceGutterMobile, vertical = 16.dp),
+                .padding(horizontal = AccordomiDimensions.gutter, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-                state.error?.let { LelloAlert(stringResource(it), tone = LelloTone.Error, modifier = Modifier.fillMaxWidth()) }
-                if (state.exported) LelloAlert(stringResource(R.string.piano_exported), tone = LelloTone.Success, modifier = Modifier.fillMaxWidth())
+                state.error?.let { Notice(stringResource(it), tone = StatusTone.Error, modifier = Modifier.fillMaxWidth()) }
+                if (state.exported) Notice(stringResource(R.string.piano_exported), tone = StatusTone.Success, modifier = Modifier.fillMaxWidth())
                 if (state.page == PianoPage.Profiles) {
                     Profiles(state, actions)
                 } else state.profile?.let { profile ->
@@ -117,9 +126,9 @@ fun PianoScreen(state: PianoUiState, actions: PianoActions) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(profile.name, style = MaterialTheme.typography.titleMedium)
-                                Text(stringResource(R.string.piano_reference_short, profile.referenceHz), style = LelloTextStyles.caption)
+                                Text(stringResource(R.string.piano_reference_short, profile.referenceHz), style = AccordomiTextStyles.caption)
                             }
-                            LelloTextButton({ details = true }, modifier = Modifier.testTag("piano_details")) { Text(stringResource(R.string.piano_details_action)) }
+                            AccordomiTextButton({ details = true }, modifier = Modifier.testTag("piano_details")) { Text(stringResource(R.string.piano_details_action)) }
                         }
                         if (!state.hasPermission) PermissionNotice(actions)
                         if (state.page == PianoPage.Calibration) CalibrationContent(state, profile)
@@ -128,8 +137,8 @@ fun PianoScreen(state: PianoUiState, actions: PianoActions) {
                 }
             }
             if (!details && state.page != PianoPage.Profiles && state.profile != null) {
-                HorizontalDivider(color = LocalLelloPalette.current["border-subtle"])
-                Column(Modifier.fillMaxWidth().padding(horizontal = LelloDimensions.workspaceGutterMobile, vertical = 12.dp)
+                HorizontalDivider(color = LocalAccordomiPalette.current.borderSubtle)
+                Column(Modifier.fillMaxWidth().padding(horizontal = AccordomiDimensions.gutter, vertical = 12.dp)
                     .testTag("piano_actions"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (state.page == PianoPage.Calibration) CalibrationActions(state, actions)
                     else TuningActions(state, actions)
@@ -141,11 +150,11 @@ fun PianoScreen(state: PianoUiState, actions: PianoActions) {
 
 @Composable
 private fun PermissionNotice(actions: PianoActions) {
-    LelloAlert(stringResource(R.string.microphone_permission_title), Modifier.fillMaxWidth(), LelloTone.Warning) {
+    Notice(stringResource(R.string.microphone_permission_title), Modifier.fillMaxWidth(), StatusTone.Warning) {
         Text(stringResource(R.string.microphone_permission_explanation), style = MaterialTheme.typography.bodyMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            LelloButton(actions.permission) { Text(stringResource(R.string.allow_permission)) }
-            LelloTextButton(actions.settings) { Text(stringResource(R.string.open_app_permissions)) }
+            AccordomiButton(actions.permission) { Text(stringResource(R.string.allow_permission)) }
+            AccordomiTextButton(actions.settings) { Text(stringResource(R.string.open_app_permissions)) }
         }
     }
 }
@@ -160,17 +169,17 @@ private fun CalibrationContent(state: PianoUiState, profile: PianoProfile) {
             color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.piano_progress, completed, CalibrationNotes.size), style = LelloTextStyles.caption)
-        LelloStepProgress(completed, CalibrationNotes.size, Modifier.fillMaxWidth(), current = completed.takeIf { it < CalibrationNotes.size })
+        Text(stringResource(R.string.piano_progress, completed, CalibrationNotes.size), style = AccordomiTextStyles.caption)
+        StepProgress(completed, CalibrationNotes.size, Modifier.fillMaxWidth(), current = completed.takeIf { it < CalibrationNotes.size })
     }
     val midi = state.calibrationMidi
     if (midi == null) {
-        LelloState(stringResource(R.string.piano_calibration_complete), stringResource(R.string.piano_calculate_hint),
+        StateMessage(stringResource(R.string.piano_calibration_complete), stringResource(R.string.piano_calculate_hint),
             Modifier.fillMaxWidth())
     } else {
         Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(R.string.piano_play_note), style = LelloTextStyles.caption)
+            Text(stringResource(R.string.piano_play_note), style = AccordomiTextStyles.caption)
             Text(noteLabel(midi), style = AccordomiTextStyles.note, modifier = Modifier.testTag("piano_calibration_note"))
             val both = state.completedCalibrationMidi != null
             StatusPill(stringResource(if (both) R.string.piano_both_accepted else if (state.firstTake == null) R.string.piano_strike_one else R.string.piano_strike_two),
@@ -181,7 +190,7 @@ private fun CalibrationContent(state: PianoUiState, profile: PianoProfile) {
             Text(stringResource(R.string.piano_isolate), style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        HorizontalDivider(color = LocalLelloPalette.current["border-subtle"])
+        HorizontalDivider(color = LocalAccordomiPalette.current.borderSubtle)
         Column(Modifier.heightIn(min = 76.dp).semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(when {
                 state.completedCalibrationMidi != null -> R.string.piano_note_saved
@@ -194,18 +203,18 @@ private fun CalibrationContent(state: PianoUiState, profile: PianoProfile) {
             if (state.listening) Text(stringResource(R.string.piano_windows, state.collectedWindows), style = AccordomiTextStyles.data)
             state.measurement?.takeIf { it.status != PianoMeasurementStatus.Usable }?.let { MeasurementDetails(it) }
         }
-        Text(stringResource(R.string.piano_autosaved), style = LelloTextStyles.caption)
+        Text(stringResource(R.string.piano_autosaved), style = AccordomiTextStyles.caption)
     }
 }
 
 @Composable
 private fun CalibrationActions(state: PianoUiState, actions: PianoActions) {
-    if (state.completedCalibrationMidi != null) LelloButton(actions.next, Modifier.fillMaxWidth().testTag("piano_next"), enabled = !state.busy) {
+    if (state.completedCalibrationMidi != null) AccordomiButton(actions.next, Modifier.fillMaxWidth().testTag("piano_next"), enabled = !state.busy) {
         Text(stringResource(R.string.piano_next_note))
-    } else if (state.calibrationMidi == null) LelloButton(actions.build, Modifier.fillMaxWidth().testTag("piano_build"), enabled = !state.busy) {
+    } else if (state.calibrationMidi == null) AccordomiButton(actions.build, Modifier.fillMaxWidth().testTag("piano_build"), enabled = !state.busy) {
         Text(stringResource(R.string.piano_build))
-    } else if (state.listening) LelloOutlinedButton(actions.stop, Modifier.fillMaxWidth()) { Text(stringResource(R.string.piano_stop)) }
-    else LelloButton(actions.capture, Modifier.fillMaxWidth().testTag("piano_record"), enabled = state.hasPermission && !state.busy) {
+    } else if (state.listening) AccordomiOutlinedButton(actions.stop, Modifier.fillMaxWidth()) { Text(stringResource(R.string.piano_stop)) }
+    else AccordomiButton(actions.capture, Modifier.fillMaxWidth().testTag("piano_record"), enabled = state.hasPermission && !state.busy) {
         Text(stringResource(if (state.firstTake == null) R.string.piano_record_first else R.string.piano_record_second))
     }
 }
@@ -216,7 +225,7 @@ private fun TuningContent(state: PianoUiState, profile: PianoProfile) {
     val cents = state.cents
     val measurement = state.measurement
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(stringResource(R.string.piano_selected_note), style = LelloTextStyles.caption)
+        Text(stringResource(R.string.piano_selected_note), style = AccordomiTextStyles.caption)
         Text(noteLabel(state.midi), style = AccordomiTextStyles.note)
         val centsLabel = if (cents == null) stringResource(R.string.piano_no_reading) else stringResource(R.string.piano_cents, cents)
         Text(buildAnnotatedString {
@@ -250,23 +259,23 @@ private fun TuningContent(state: PianoUiState, profile: PianoProfile) {
             Text(stringResource(if (state.stability == 2) R.string.piano_drift_hint else R.string.piano_meter_hint),
                 style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        HorizontalDivider(color = LocalLelloPalette.current["border-subtle"])
+        HorizontalDivider(color = LocalAccordomiPalette.current.borderSubtle)
         Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.piano_target_label), style = LelloTextStyles.caption)
+                Text(stringResource(R.string.piano_target_label), style = AccordomiTextStyles.caption)
                 Text(stringResource(R.string.piano_hz, target.frequencyHz), style = AccordomiTextStyles.value, modifier = Modifier.testTag("piano_target"))
             }
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                Text(stringResource(R.string.piano_current_label), style = LelloTextStyles.caption)
+                Text(stringResource(R.string.piano_current_label), style = AccordomiTextStyles.caption)
                 Text(if (cents != null && measurement != null) stringResource(R.string.piano_hz, measurement.firstPartialHz) else "—",
                     style = AccordomiTextStyles.value)
             }
         }
-        HorizontalDivider(color = LocalLelloPalette.current["border-subtle"])
+        HorizontalDivider(color = LocalAccordomiPalette.current.borderSubtle)
         Text(if (cents == null || measurement == null) stringResource(R.string.piano_signal_waiting)
             else if (measurement.partials.count { it.used } < 3) stringResource(R.string.piano_low_partials)
             else stringResource(R.string.piano_signal_partials, measurement.partials.count { it.used }),
-            style = LelloTextStyles.caption, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp))
+            style = AccordomiTextStyles.caption, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp))
     }
 }
 
@@ -305,7 +314,7 @@ private fun TuningActions(state: PianoUiState, actions: PianoActions) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf(-12, -1, 1, 12).forEach { step ->
             val enabled = !state.busy && if (step < 0) state.midi > 21 else state.midi < 108
-            LelloOutlinedButton({ actions.note(state.midi + step) }, Modifier.weight(1f), enabled = enabled, contentPadding = PaddingValues(4.dp)) {
+            AccordomiOutlinedButton({ actions.note(state.midi + step) }, Modifier.weight(1f), enabled = enabled, contentPadding = PaddingValues(4.dp)) {
                 Text(when (step) {
                     -12 -> stringResource(R.string.piano_octave_down)
                     12 -> stringResource(R.string.piano_octave_up)
@@ -315,25 +324,25 @@ private fun TuningActions(state: PianoUiState, actions: PianoActions) {
             }
         }
     }
-    if (state.listening) LelloOutlinedButton(actions.stop, Modifier.fillMaxWidth()) { Text(stringResource(R.string.piano_pause_listening)) }
-    else LelloButton(actions.listen, Modifier.fillMaxWidth().testTag("piano_listen"), enabled = state.hasPermission && !state.busy) { Text(stringResource(R.string.piano_listen)) }
+    if (state.listening) AccordomiOutlinedButton(actions.stop, Modifier.fillMaxWidth()) { Text(stringResource(R.string.piano_pause_listening)) }
+    else AccordomiButton(actions.listen, Modifier.fillMaxWidth().testTag("piano_listen"), enabled = state.hasPermission && !state.busy) { Text(stringResource(R.string.piano_listen)) }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PianoDetails(state: PianoUiState, actions: PianoActions, profile: PianoProfile, onBack: () -> Unit) {
-    LelloTextButton(onBack) { Text(stringResource(R.string.piano_back_to_task)) }
+    AccordomiTextButton(onBack) { Text(stringResource(R.string.piano_back_to_task)) }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(stringResource(R.string.piano_details), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
         Text(profile.name, style = MaterialTheme.typography.titleMedium)
-        Text(stringResource(R.string.piano_reference, profile.referenceHz), style = LelloTextStyles.caption)
+        Text(stringResource(R.string.piano_reference, profile.referenceHz), style = AccordomiTextStyles.caption)
     }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        LelloOutlinedButton(actions.profiles, enabled = !state.busy) { Text(stringResource(R.string.piano_profiles)) }
-        if (state.listening) LelloOutlinedButton(actions.stop) { Text(stringResource(R.string.piano_pause_listening)) }
+        AccordomiOutlinedButton(actions.profiles, enabled = !state.busy) { Text(stringResource(R.string.piano_profiles)) }
+        if (state.listening) AccordomiOutlinedButton(actions.stop) { Text(stringResource(R.string.piano_pause_listening)) }
     }
     Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(28.dp)) {
-        if (profile.ready) LelloSection(stringResource(R.string.piano_curve)) {
+        if (profile.ready) Section(stringResource(R.string.piano_curve)) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 StretchCurve(profile)
                 Text(stringResource(R.string.piano_curve_explanation), style = MaterialTheme.typography.bodyMedium,
@@ -348,13 +357,13 @@ private fun PianoDetails(state: PianoUiState, actions: PianoActions, profile: Pi
                 val outside = state.midi !in profile.samples.minOf { it.midi }..profile.samples.maxOf { it.midi }
                 Text(stringResource(if (measured) R.string.piano_measured else if (outside) R.string.piano_outside_samples else R.string.piano_interpolated),
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                LelloOutlinedButton(actions.refine, Modifier.padding(top = 4.dp), enabled = !state.listening && !state.busy) {
+                AccordomiOutlinedButton(actions.refine, Modifier.padding(top = 4.dp), enabled = !state.listening && !state.busy) {
                     Text(stringResource(R.string.piano_refine))
                 }
             }
             var showTable by rememberSaveable(profile.id) { mutableStateOf(false) }
             Column {
-                LelloTextButton({ showTable = !showTable }) { Text(stringResource(R.string.piano_target_table)) }
+                AccordomiTextButton({ showTable = !showTable }) { Text(stringResource(R.string.piano_target_table)) }
                 if (showTable) profile.targets.forEach { t ->
                     Text(stringResource(R.string.piano_target_row, TuningMath.noteName(t.midi), t.frequencyHz,
                         NativeAudio.cents(t.frequencyHz, NativeAudio.equalTemperedHz(t.midi, profile.referenceHz))),
@@ -362,46 +371,46 @@ private fun PianoDetails(state: PianoUiState, actions: PianoActions, profile: Pi
                 }
             }
         }
-        LelloSection(stringResource(R.string.piano_how_to_tune)) {
+        Section(stringResource(R.string.piano_how_to_tune)) {
             Text(stringResource(R.string.piano_tuning_instructions), style = MaterialTheme.typography.bodyMedium)
             state.measurement?.let { MeasurementDetails(it) }
         }
-        if (profile.samples.isNotEmpty()) LelloSection(stringResource(R.string.piano_saved_notes)) {
+        if (profile.samples.isNotEmpty()) Section(stringResource(R.string.piano_saved_notes)) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 profile.samples.forEach { sample ->
-                    LelloOutlinedButton({ actions.recalibrate(sample.midi) }, enabled = !state.listening && !state.busy,
+                    AccordomiOutlinedButton({ actions.recalibrate(sample.midi) }, enabled = !state.listening && !state.busy,
                         contentPadding = PaddingValues(horizontal = 12.dp)) {
                         Text(TuningMath.noteName(sample.midi), style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"))
                     }
                 }
             }
         }
-        LelloSection(stringResource(R.string.piano_export_title)) {
-            LelloOutlinedButton(actions.export, enabled = !state.listening && !state.busy) { Text(stringResource(R.string.piano_export)) }
+        Section(stringResource(R.string.piano_export_title)) {
+            AccordomiOutlinedButton(actions.export, enabled = !state.listening && !state.busy) { Text(stringResource(R.string.piano_export)) }
         }
     }
 }
 
 @Composable
 private fun Profiles(state: PianoUiState, actions: PianoActions) {
-    val divider = LocalLelloPalette.current["border-subtle"]
+    val divider = LocalAccordomiPalette.current.borderSubtle
     Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
-        LelloSection(stringResource(R.string.piano_profiles)) {
+        Section(stringResource(R.string.piano_profiles)) {
             Text(stringResource(R.string.piano_intro), style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (!state.loaded && state.error == null) LinearProgressIndicator(Modifier.fillMaxWidth())
             if (state.profiles.isNotEmpty()) Column {
                 HorizontalDivider(color = divider)
                 state.profiles.forEach { profile ->
-                    Column(Modifier.fillMaxWidth().heightIn(min = LelloDimensions.dataRowHeight).padding(vertical = 12.dp),
+                    Column(Modifier.fillMaxWidth().heightIn(min = AccordomiDimensions.dataRowHeight).padding(vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(profile.name, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleMedium)
                             if (!profile.ready) StatusPill(stringResource(R.string.piano_draft_status), StatusTone.Neutral)
                         }
                         Text(stringResource(if (profile.ready) R.string.piano_ready_profile else R.string.piano_draft_profile,
-                            profile.samples.size, profile.referenceHz), style = LelloTextStyles.caption)
-                        LelloOutlinedButton({ actions.select(profile) }, Modifier.padding(top = 4.dp), enabled = !state.busy) {
+                            profile.samples.size, profile.referenceHz), style = AccordomiTextStyles.caption)
+                        AccordomiOutlinedButton({ actions.select(profile) }, Modifier.padding(top = 4.dp), enabled = !state.busy) {
                             Text(stringResource(if (profile.ready) R.string.piano_tune else R.string.piano_continue))
                         }
                     }
@@ -409,12 +418,12 @@ private fun Profiles(state: PianoUiState, actions: PianoActions) {
                 }
             }
         }
-        LelloSection(stringResource(R.string.piano_new_section)) {
+        Section(stringResource(R.string.piano_new_section)) {
             var name by rememberSaveable { mutableStateOf("") }
-            LelloTextField(name, { name = it.take(80) }, label = { Text(stringResource(R.string.piano_name)) },
+            AccordomiTextField(name, { name = it.take(80) }, label = { Text(stringResource(R.string.piano_name)) },
                 modifier = Modifier.fillMaxWidth().testTag("piano_name"), singleLine = true,
                 supportingText = { Text(stringResource(R.string.piano_reference_hint)) })
-            LelloButton({ actions.create(name) }, enabled = state.loaded && !state.busy && name.isNotBlank() && state.profiles.size < 20,
+            AccordomiButton({ actions.create(name) }, enabled = state.loaded && !state.busy && name.isNotBlank() && state.profiles.size < 20,
                 modifier = Modifier.testTag("piano_new")) { Text(stringResource(R.string.piano_new)) }
         }
     }
@@ -431,7 +440,7 @@ private fun MeasurementDetails(measurement: PianoMeasurement) {
     } else {
         var expanded by rememberSaveable { mutableStateOf(false) }
         Column {
-            LelloTextButton({ expanded = !expanded }) { Text(stringResource(R.string.piano_diagnostics)) }
+            AccordomiTextButton({ expanded = !expanded }) { Text(stringResource(R.string.piano_diagnostics)) }
             if (expanded) {
                 Text(stringResource(R.string.piano_fit, measurement.inharmonicity, measurement.rmsCents), style = AccordomiTextStyles.data)
                 measurement.partials.forEach { p ->
@@ -449,7 +458,7 @@ private fun StretchCurve(profile: PianoProfile) {
     val low = minOf(-1f, offsets.min()); val high = maxOf(1f, offsets.max())
     val line = MaterialTheme.colorScheme.primary; val grid = MaterialTheme.colorScheme.outlineVariant
     val description = stringResource(R.string.piano_curve_range, low, high)
-    Text(description, style = LelloTextStyles.caption)
+    Text(description, style = AccordomiTextStyles.caption)
     Canvas(Modifier.fillMaxWidth().height(150.dp).semantics { contentDescription = description }) {
         fun point(index: Int, value: Float) = Offset(index / 87f * size.width, (high - value) / (high - low) * size.height)
         drawLine(grid, point(0, 0f), point(87, 0f), 1.dp.toPx())

@@ -1,6 +1,7 @@
 pluginManagement {
     // Paravoid's plugins are commit builds on Fucina; the version is libs.versions.toml's
-    // "paravoid", applied in the root build.gradle.kts.
+    // "paravoid", applied in the root build.gradle.kts. The token file keeps its historical
+    // name: it is the workstation's read credential for Fucina's package registry.
     repositories {
         exclusiveContent {
             forRepository {
@@ -35,6 +36,7 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // Paravoid's API and runtime libraries, with the same credentials as the plugins above.
         exclusiveContent {
             forRepository {
                 maven {
@@ -50,10 +52,7 @@ dependencyResolutionManagement {
                     }
                 }
             }
-            filter {
-                includeModule("com.lelloman", "lellodesign-compose")
-                includeGroup("com.lelloman.paravoid")
-            }
+            filter { includeGroup("com.lelloman.paravoid") }
         }
     }
 }

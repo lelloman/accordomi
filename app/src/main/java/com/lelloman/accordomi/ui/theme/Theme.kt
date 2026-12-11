@@ -1,14 +1,15 @@
 package com.lelloman.accordomi.ui.theme
 
 import android.app.Activity
-import com.lelloman.lellodesign.*
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.LocalTonalElevationEnabled
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
@@ -59,17 +60,27 @@ fun AccordomiTheme(
             }
         }
     }
-    val lello = LelloPalettes.forProduct("green", palette.isDark)
-    CompositionLocalProvider(LocalAccordomiColors provides palette.toAccordomiColors(lello)) {
-        LelloTheme(palette = lello, content = content)
+    val colors = AccordomiPalette.forAppearance(palette.isDark)
+    val colorScheme = remember(colors) { colors.materialColorScheme() }
+    CompositionLocalProvider(
+        LocalAccordomiPalette provides colors,
+        LocalAccordomiColors provides palette.toAccordomiColors(colors),
+        LocalTonalElevationEnabled provides false,
+    ) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = AccordomiTypography,
+            shapes = AccordomiShapes,
+            content = content,
+        )
     }
 }
 
-// Tuning markers use the shared status roles so they follow the LelloDesign palette in both
-// appearances; the piano keys remain product artwork.
-private fun ThemePalette.toAccordomiColors(lello: LelloPalette) = AccordomiColors(
-    inTune = lello["success"],
-    offPitch = lello["warning"],
+// Tuning markers use the interface's status roles so they follow the light and dark palettes; the
+// piano keys remain product artwork from the selected theme.
+private fun ThemePalette.toAccordomiColors(colors: AccordomiPalette) = AccordomiColors(
+    inTune = colors.success,
+    offPitch = colors.warning,
     pianoWhite = Color(pianoWhite),
     pianoBlack = Color(pianoBlack),
 )

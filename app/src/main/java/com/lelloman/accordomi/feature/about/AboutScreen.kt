@@ -18,8 +18,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.lelloman.accordomi.R
 import com.lelloman.accordomi.ui.AccordomiMark
-import com.lelloman.lellodesign.LelloDimensions
-import com.lelloman.lellodesign.LelloTextStyles
+import com.lelloman.accordomi.ui.theme.AccordomiDimensions
+import com.lelloman.accordomi.ui.theme.AccordomiTextStyles
 
 @Composable
 fun AboutRoute() {
@@ -36,7 +36,7 @@ fun AboutScreen() {
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = LelloDimensions.workspaceGutterMobile, vertical = 24.dp),
+            .padding(horizontal = AccordomiDimensions.gutter, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -47,7 +47,7 @@ fun AboutScreen() {
                     style = MaterialTheme.typography.titleLarge,
                 )
                 if (version != null) {
-                    Text(stringResource(R.string.about_version, version), style = LelloTextStyles.caption)
+                    Text(stringResource(R.string.about_version, version), style = AccordomiTextStyles.caption)
                 }
             }
         }

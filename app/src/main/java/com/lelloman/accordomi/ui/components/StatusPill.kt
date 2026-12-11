@@ -1,7 +1,12 @@
 package com.lelloman.accordomi.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -11,13 +16,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.lelloman.lellodesign.LocalLelloPalette
-
-enum class StatusTone { Neutral, Success, Warning, Error, Info }
+import com.lelloman.accordomi.ui.theme.LocalAccordomiPalette
+import com.lelloman.accordomi.ui.theme.StatusTone
 
 /**
- * LelloDesign's soft status pill (Compose has no packaged badge yet, see platform parity): a fully
- * rounded container fill, 12/20 medium text and a 6 dp dot in the tone's border color, no outline.
+ * A soft status pill: a fully rounded fill in the tone's container color, 12/20 medium text and a
+ * 6 dp dot in the tone's border color, with no outline.
  */
 @Composable
 fun StatusPill(
@@ -25,21 +29,14 @@ fun StatusPill(
     tone: StatusTone,
     modifier: Modifier = Modifier,
 ) {
-    val palette = LocalLelloPalette.current
-    val (container, content, dot) = when (tone) {
-        StatusTone.Neutral -> Triple(palette["neutral"], palette["on-neutral"], palette["border-control"])
-        else -> {
-            val key = tone.name.lowercase()
-            Triple(palette["$key-container"], palette["on-$key-container"], palette["$key-border"])
-        }
-    }
-    Surface(modifier, shape = CircleShape, color = container, contentColor = content) {
+    val colors = LocalAccordomiPalette.current.status(tone)
+    Surface(modifier, shape = CircleShape, color = colors.container, contentColor = colors.onContainer) {
         Row(
             Modifier.heightIn(min = 20.dp).padding(horizontal = 8.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Spacer(Modifier.size(6.dp).background(dot, CircleShape))
+            Spacer(Modifier.size(6.dp).background(colors.border, CircleShape))
             Text(text, style = MaterialTheme.typography.labelMedium.copy(lineHeight = 20.sp))
         }
     }

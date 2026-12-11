@@ -1,7 +1,7 @@
 name: CI
 
-# Only the native engine runs here: the Android build resolves lellodesign and
-# Paravoid from Fucina's package registry, which GitHub runners cannot reach.
+# Only the native engine runs here: the Android build resolves Paravoid from
+# Fucina's package registry, which GitHub runners cannot reach.
 
 on:
   push:

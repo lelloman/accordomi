@@ -42,7 +42,7 @@ On a real piano, compare repeated isolated-string strikes and independently insp
 partial frequencies. Listen to octave quality before relying on the curve across
 the instrument. Emulator tests establish UI/integration behavior, not acoustic quality.
 
-## LelloDesign UI pass
+## UI pass
 
 - Check the four bottom destinations: Tuner, Piano, Settings, and About. Confirm there is no drawer, including in landscape.
 - In Tuner and Piano, open Reference tone. Confirm capture pauses, tone playback stops on dismissal/backgrounding, and the Piano tone uses the selected profile’s note and tuning target.

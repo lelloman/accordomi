@@ -1,14 +1,10 @@
 package com.lelloman.accordomi.feature.piano
 
 import android.graphics.Bitmap
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -22,7 +18,8 @@ import com.lelloman.accordomi.domain.piano.*
 import com.lelloman.accordomi.domain.settings.BuiltInTheme
 import com.lelloman.accordomi.nativeaudio.*
 import com.lelloman.accordomi.ui.theme.AccordomiTheme
-import com.lelloman.lellodesign.*
+import com.lelloman.accordomi.ui.AccordomiFrame
+import com.lelloman.accordomi.ui.components.NavDestination
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -69,14 +66,12 @@ class PianoRedesignTest {
                 val density=LocalDensity.current
                 CompositionLocalProvider(LocalDensity provides Density(density.density,if(large) 1.5f else 1f)) {
                     Box(if(large) Modifier.width(320.dp).fillMaxHeight() else Modifier.fillMaxSize()) {
-                        LelloScaffold("Accordomi","Accordomi", listOf(
-                            LelloDestination("tuner","Tuner"){Icon(painterResource(R.drawable.ic_nav_tuner),null)},
-                            LelloDestination("piano","Piano"){Icon(painterResource(R.drawable.ic_nav_piano),null)},
-                            LelloDestination("tone","Tone"){Icon(painterResource(R.drawable.ic_nav_tone),null)},
-                            LelloDestination("settings","Settings"){Icon(painterResource(R.drawable.ic_nav_settings),null)}),"piano",{},
-                            mobileNavigation=LelloMobileNavigation.Bottom,
-                            logo={Image(painterResource(R.drawable.ic_brand),null,Modifier.size(36.dp).background(Color.White,RoundedCornerShape(8.dp)))},
-                            actions={LelloAppearanceSelector(if(dark) LelloAppearance.Dark else LelloAppearance.Light,{dark=it==LelloAppearance.Dark})}
+                        AccordomiFrame("Piano", destinations=listOf(
+                            NavDestination("tuner","Tuner"){Icon(painterResource(R.drawable.ic_nav_tuner),null)},
+                            NavDestination("piano","Piano"){Icon(painterResource(R.drawable.ic_nav_piano),null)},
+                            NavDestination("tone","Tone"){Icon(painterResource(R.drawable.ic_nav_tone),null)},
+                            NavDestination("settings","Settings"){Icon(painterResource(R.drawable.ic_nav_settings),null)}),
+                            selectedId="piano", onNavigate={}
                         ) {padding->Box(Modifier.padding(padding).consumeWindowInsets(padding)) { PianoScreen(state,PianoActions()) }}
                     }
                 }
