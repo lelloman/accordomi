@@ -51,13 +51,17 @@ The normal debug APK is produced under `app/build/outputs/apk/normal/debug/`. `a
 
 ## Paravoid packaging
 
-Paravoid is pinned to the commit in `paravoid.rev`
-(`8e29d356e02b7115ebbf429334bb2e2b7bbe81f0`). The build extracts that commit from
-the sibling `../paravoid-android` repository into the ignored
-`.paravoid-source/<revision>` (`scripts/prepare-paravoid-source.sh`), so the
-sibling checkout can be on any branch or commit, as long as it contains the
-pinned one. Set `PARAVOID_REPOSITORY` to use another clone, or
-`PARAVOID_SOURCE_DIRECTORY` to use a source tree as it is. The generated `normal` flavor
+Paravoid comes from the private Fucina Maven registry
+(`https://fucina.homelab/api/packages/lelloman/maven`) as a commit build: the
+`paravoid` version in `gradle/libs.versions.toml` (`8e29d356e02b`, the first 12
+characters of the paravoid-android commit) pins the Gradle plugins and the
+`com.lelloman.paravoid` libraries together. Changing it changes the shell runtime,
+so it needs a new shell APK and baseline. Like `lellodesign-compose`, it needs
+LAN or VPN access to Fucina and a read token from `FUCINA_MAVEN_TOKEN`, the file
+named by `FUCINA_MAVEN_TOKEN_FILE`, or
+`~/.config/fucina/lellodesign-maven-consume.token`. To try unpublished Paravoid
+changes, publish the pushed revision to Fucina, or pass `--include-build` on the
+command line for a one-off local build. The generated `normal` flavor
 and `paravoidAndroid` flavors both retain `com.lelloman.accordomi` for in-place
 distribution changes. The complete shell requires Android 11 (API 30).
 The Paravoid toolchain currently uses AGP 8.13.2, Kotlin 2.2.21 and Hilt 2.57.2.
@@ -90,8 +94,8 @@ For a real update channel, supply publisher-owned keys and trust policy plus
 `PARAVOID_SIGNING_KEY_ID` if the signing key uses an ID other than `accordomi-v1`.
 Increment `-PparavoidPayloadVersion=<number>` for every published payload. Review
 the generated shell baseline and pass `-PparavoidBaselineDirectory=<directory>` to
-enforce it on subsequent builds; see
-`../paravoid-android/paravoid-gradle-plugin/COMPLETE-VPK.md`.
+enforce it on subsequent builds; see `paravoid-gradle-plugin/COMPLETE-VPK.md` in
+paravoid-android.
 
 For real microphone and lifecycle checks, follow [MANUAL_TESTING.md](MANUAL_TESTING.md).
 
